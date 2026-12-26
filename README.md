@@ -1,4 +1,9 @@
-# AlexClash 4.0 experimental · Windows con .NET Framework 4.8
+# AlexClash 4.1 experimental · Windows con .NET Framework 4.8
+
+## Panel 4.1
+Extrae el ZIP y abre AlexClash.exe. Necesitas Android con ADB autorizado y pantalla vertical 9:16. Usa Android / ADB para seleccionar adb.exe y comprobar la captura. El botón Iniciar bot envía órdenes al dispositivo. Esc detiene el lector desde el panel. La navegación automática está desactivada por defecto.
+
+La parada al terminar depende de detectar el resultado. El límite diario cuenta resultados registrados en UTC desde el panel principal. El modo avanzado Android / ADB tiene controles independientes. Los trofeos y el TAG son manuales. El ranking ordena días por victorias estimadas. Mazos abre el simulador independiente. El lector visual puede equivocarse. No se garantiza un porcentaje de victorias.
 
 ## Cambios de la 4.0
 

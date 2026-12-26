@@ -6,12 +6,12 @@ using System.Windows.Forms;
 using System.Reflection;
 [assembly:AssemblyTitle("AlexClash")]
 [assembly:AssemblyProduct("AlexClash")]
-[assembly:AssemblyVersion("4.0.0.0")]
+[assembly:AssemblyVersion("4.1.0.0")]
 
 class AlexClash:Form {
     [STAThread] static void Main(){
         Application.EnableVisualStyles();
-        Application.Run(new AlexClash());
+        Application.Run(new Dashboard());
     }
     readonly Color red=Color.FromArgb(212,27,61),panel=Color.FromArgb(34,39,52);
     Timer timer=new Timer{Interval=1000};
@@ -32,7 +32,7 @@ class AlexClash:Form {
         if(c is TextBox)c.BackColor=panel;
         Controls.Add(c);return c;
     }
-    AlexClash(){
+    public AlexClash(){
         Text="AlexClash";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.FromArgb(14,17,25);ClientSize=new Size(820,650);
         StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;

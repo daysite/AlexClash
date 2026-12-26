@@ -23,6 +23,7 @@ public partial class Vivo:Form {
     readonly string[] modes={"Referencia","Carta","Batalla","Volver","Inicio barra","Fin barra"};
     // Layout 900 x 1600, test_idle_taps.py
     readonly int[] xs={279,450,621,792};
+    static string chosenAdb;
     string adb;
     int selected=-1,epoch;
     bool busy,active;
@@ -44,7 +45,7 @@ public partial class Vivo:Form {
             if(busy)return;
             using(var d=new OpenFileDialog{Filter="Android Debug Bridge|adb.exe"}){
                 if(d.ShowDialog()!=DialogResult.OK)return;
-                adb=d.FileName;await Run(false);
+                adb=chosenAdb=d.FileName;await Run(false);
             }
         };
         var capture=new Button();Place(capture,"Actualizar captura",68,36);
@@ -53,7 +54,7 @@ public partial class Vivo:Form {
         Place(seguimiento,"Memoria del rival · esperando partida",407,50);
         Place(automatico,"Detección automática",115,32);
         automatico.Checked=true;
-        adb=BuscarAdb();
+        adb=File.Exists(chosenAdb)?chosenAdb:BuscarAdb();
         Place(mode,"",151,32);mode.DropDownStyle=ComboBoxStyle.DropDownList;
         mode.Items.AddRange(modes);mode.SelectedIndex=0;
         PrepararTorres();
@@ -77,6 +78,7 @@ public partial class Vivo:Form {
         Place(ia,"IA local · red recurrente",564,32);ia.Checked=true;
         tactica.CheckedChanged+=(s,e)=>ia.Enabled=tactica.Checked;
         Place(info,"",603,136);
+        info.TextChanged+=(s,e)=>{if(Report!=null)Report(info.Text);};
         menu.Checked=true;menu.Text="Permitir Batalla y Volver";
         var instrucciones=Controls.OfType<Label>().First(a=>a.Top==190);
         string manual=instrucciones.Text;
@@ -98,7 +100,17 @@ public partial class Vivo:Form {
         KeyPreview=true;KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Escape)Stop();};
         FormClosing+=(s,e)=>Stop();FormClosed+=(s,e)=>{if(frame!=null)frame.Dispose();};
     }
-    void Stop(){epoch++;active=false;start.Enabled=false;info.Text="Detenido.";if(!busy)start.Enabled=true;}
+    public Action<string> Report;
+    public Action<Bitmap,string[],int,double> UpdateHand;
+    public Func<bool> Finished,StopPending;
+    public bool Fast,Drag=true;
+    public bool Running {get{return busy;}}
+    public async Task BeginPanel(bool[] opts){
+        automatico.Checked=true;
+        menu.Checked=opts[0]; Fast=opts[1]; tactica.Checked=opts[2]; ia.Checked=opts[3]; Drag=opts[4];
+        await Run(true);
+    }
+    public void Stop(){epoch++;active=false;start.Enabled=false;info.Text="Detenido.";if(!busy)start.Enabled=true;}
     byte[] Patch(int x,int y,int w,int h){
         var bytes=new List<byte>();
         for(int j=-5;j<5;j++)for(int i=-5;i<5;i++){
@@ -176,7 +188,7 @@ public partial class Vivo:Form {
             info.Text="Guarda cartas con rol y coste. Marca Inicio barra y Fin barra en los extremos izquierdo y derecho de la barra de elixir, a la misma altura.";return;
         }
         if(string.IsNullOrEmpty(adb)){
-            adb=BuscarAdb();
+            adb=File.Exists(chosenAdb)?chosenAdb:BuscarAdb();
             if(adb==null){info.Text="ADB no encontrado. Instala Android Platform Tools o selecciona adb.exe.";return;}
         }
         if(!auto&&loop&&(!examples.Any(a=>a.tipo=="Carta")||!examples.Any(a=>a.tipo=="Referencia"))){
@@ -216,6 +228,10 @@ public partial class Vivo:Form {
                 var disponibles=auto?ManoAuto(out nombres):examples;
                 int estimado=auto?Barra():-1;
                 bool arena=auto&&disponibles.Count>=2&&estimado>=0;
+                if(UpdateHand!=null&&auto){
+                    string[] labels=xs.Select(x=>{int k=Reconocer(x);return k<0?"?":vision.datos[k][0]+" ("+vision.datos[k][1]+")";}).ToArray();
+                    UpdateHand(arena?frame:null,labels,arena?estimado:-1,arena&&use?rival.Elixir:-1);
+                }
                 if(!loop){
                     LeerTorres(false);
                     info.Text=auto?"Cartas: "+nombres+" · Elixir: "+(estimado<0?"?":estimado.ToString()):"Captura lista. Elige qué enseñar y pulsa la imagen.";
@@ -230,6 +246,7 @@ public partial class Vivo:Form {
                         string resultado=registro.Final(LeerGanador());
                         if(resultado!=null){
                             MostrarBalance(resultado);
+                            if(Finished!=null&&Finished())return;
                             if(anteriorMenu=="Volver"&&resultado!="Dudosa"&&registro.Repetir){
                                 boton.x-=282;
                                 boton.tipo="Repetir";
@@ -237,11 +254,11 @@ public partial class Vivo:Form {
                             }
                         }
                     }else registro.Interrumpir();
-                    if(!nav)boton=null;
+                    if(!nav||(StopPending!=null&&StopPending()))boton=null;
                     if(boton!=null&&anteriorMenu==boton.tipo)matches.Add(boton);
                     anteriorMenu=boton==null?"":boton.tipo;
                 }
-                string cmd="",action="";
+                string cmd="",action="",destinoPanel="";
                 bool enBatalla=arena||matches.Any(a=>a.tipo=="Referencia");
                 if(enBatalla)vacias=0;
                 else if(++vacias==8||matches.Any(m=>m.tipo=="Volver"||m.tipo=="Batalla"||m.tipo=="Repetir")){
@@ -272,7 +289,8 @@ public partial class Vivo:Form {
                     }else pick=Decision.Elegir(disponibles,Enumerable.Range(0,4).SelectMany(Card).ToArray(),out slot);
                     if(pick!=null){
                         cmd="swipe "+PointText(xs[slot],1424)+" "+PointText(pick.x,pick.y)+" 200";
-                        action="Carta "+(slot+1)+" · "+action+(auto?" · "+nombres:"");
+                        destinoPanel=PointText(pick.x,pick.y);if(!Drag)cmd="tap "+PointText(xs[slot],1424);
+                        action=(pick.nombre??("Carta "+(slot+1)))+" → "+(pick.x<450?"izq":"der")+" ("+pick.x+", "+pick.y+") · "+action;
                     }
                 }else if(nav&&matches.Count>0&&matches.All(a=>a.tipo==matches[0].tipo)){
                     contra=0;var b=matches[0];cmd="tap "+PointText(b.x,b.y);action=b.tipo;
@@ -285,12 +303,18 @@ public partial class Vivo:Form {
                     if(id!=epoch)return;
                     await Task.Run(()=>Read("shell input "+cmd));
                     if(id!=epoch)return;
+                    if(!Drag&&destinoPanel!=""){
+                        await Task.Delay(140);
+                        if(id!=epoch)return;
+                        await Task.Run(()=>Read("shell input tap "+destinoPanel));
+                        if(id!=epoch)return;
+                    }
                     info.Text="Orden enviada: "+action+". Esc para detener.";
                 }else{
                     info.Text=action==""?"Esperando pantalla o carta conocida.":action;
                     if(++missed>=20)throw new Exception("No se reconoce la pantalla. Se detuvo sin enviar más órdenes.");
                 }
-                await Task.Delay(cmd==""?1200:2500);
+                await Task.Delay(Fast?(cmd==""?650:1400):(cmd==""?1200:2500));
             }while(id==epoch);
         }catch(Exception ex){if(id==epoch)info.Text=ex.Message;}
         finally{busy=active=false;if(!IsDisposed){automatico.Enabled=true;start.Enabled=tactica.Enabled=rol.Enabled=coste.Enabled=mode.Enabled=menu.Enabled=true;mode.Enabled=!auto;ia.Enabled=tactica.Checked;start.Text="Iniciar automático";}}
