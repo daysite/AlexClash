@@ -1,0 +1,3 @@
+180 variantes, entrenamiento 36000 prueba 7200 aceptadas 7191 aciertos aceptados 7191
+Falsos positivos en ruido aleatorio: 0 / 2000
+3.4 mismas muestras: 5672 aceptadas, 5668 correctas

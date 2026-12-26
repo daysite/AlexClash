@@ -1,0 +1,1 @@
+RAID SDK. Los 71 scripts Python son archivos originales incluidos en el instalador. Se conserva su estructura. Los 253 módulos nativos se enumeran por nombre. Faltan sus fuentes, el lanzador nativo, dependencias, datos y modelos. Este paquete es parcial y no se ha ejecutado. Revisa el código antes de usarlo.

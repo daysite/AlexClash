@@ -1,0 +1,5 @@
+Reglas 3.2 con reconocimiento perfecto 1.2703
+Red 3.4 1.866
+Red 3.5 1.9045
+Máximo teórico 1.9057
+Entrenamiento: 254792 acciones válidas. Prueba: 20000 manos sintéticas.
