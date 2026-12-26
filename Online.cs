@@ -132,7 +132,7 @@ partial class Dashboard {
         foreach(var item in items.Take(8)){
             Bitmap im;
             if(art.TryGetValue(N(item,"id"),out im))g.DrawImage(im,x,y,step-5,78);
-            else{Box(x,y,step-5,78,"201829","65355D");T(S(item,"name").Split(' ')[0],x,y+23,step-5,12,white,true,true);}
+            else{Box(x,y,step-5,78,"201829","65355D");T(S(item,"name").Split(new[]{' '},System.StringSplitOptions.None)[0],x,y+23,step-5,12,white,true,true);}
             x+=step;
         }
     }
@@ -160,7 +160,7 @@ partial class Dashboard {
                 Box(345,y,1198,159);
                 T(l>v?"VICTORIA":l<v?"DERROTA":"EMPATE",364,y+8,160,15,l>v?green:red,true);
                 T(S(a,"name")+"     "+l+"   –   "+v+"     "+S(r,"name"),553,y+6,770,18,white,true,true);
-                T(S(b,"battleTime").Split('.')[0],1330,y+9,190,14,muted);
+                T(S(b,"battleTime").Split(new[]{'.'},System.StringSplitOptions.None)[0],1330,y+9,190,14,muted);
                 CardRow(A(a,"cards"),367,y+54,68);CardRow(A(r,"cards"),975,y+54,68);y+=171;
             }
         }else if(page==3){

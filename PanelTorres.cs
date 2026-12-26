@@ -47,7 +47,7 @@ public partial class Vivo {
             if(File.Exists(ArchivoTorres)){
                 int i=0;
                 foreach(string line in File.ReadAllLines(ArchivoTorres).Take(6)){
-                    var v=line.Split(',').Select(int.Parse).ToArray();
+                    var v=line.Split(new[]{','},System.StringSplitOptions.None).Select(int.Parse).ToArray();
                     if(v.Length==4&&v.All(z=>z>=0&&z<=600)&&v[0]+v[2]<=324&&v[1]+v[3]<=576&&v[2]<=95&&v[3]<=35&&v[2]>=5&&v[3]>=4)
                         zonas[i]=new Rectangle(v[0],v[1],v[2],v[3]);
                     i++;

@@ -11,7 +11,7 @@ public class Vision {
             int n=r.ReadInt32();
             datos=new string[n][];pesos=new float[n][];proto=new float[n*4][];
             for(int k=0;k<n;k++){
-                datos[k]=r.ReadString().Split('|');
+                datos[k]=r.ReadString().Split(new[]{'|'},System.StringSplitOptions.None);
                 pesos[k]=Enumerable.Range(0,300).Select(i=>r.ReadSingle()).ToArray();
                 r.ReadBytes(1200);
             }

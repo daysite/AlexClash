@@ -92,7 +92,7 @@ public partial class Vivo:Form {
         automatico.CheckedChanged+=(s,e)=>vista();vista();
         try{
             if(File.Exists(Profile))foreach(string l in File.ReadAllLines(Profile)){
-                var a=l.Split('|');int x=int.Parse(a[1]),y=int.Parse(a[2]);
+                var a=l.Split(new[]{'|'},System.StringSplitOptions.None);int x=int.Parse(a[1]),y=int.Parse(a[2]);
                 if(modes.Contains(a[0])&&x>=0&&x<900&&y>=0&&y<1600)examples.Add(new Ejemplo(a[0],x,y,Convert.FromBase64String(a[3])){coste=a.Length>=6?int.Parse(a[4]):0,rol=a.Length>=6?a[5]:"Ciclo"});
             }
             info.Text=adb==null?"Buscando ADB al iniciar. Se necesita un Android autorizado.":"ADB localizado. Listo para iniciar.";
@@ -157,7 +157,7 @@ public partial class Vivo:Form {
     }
     string CheckGame(){
         string dump=System.Text.Encoding.UTF8.GetString(Read("shell dumpsys window"));
-        if(!dump.Split('\n').Any(l=>l.Contains("mCurrentFocus=")&&l.Contains("com.supercell.clashroyale/")))
+        if(!dump.Split(new[]{'\n'},System.StringSplitOptions.None).Any(l=>l.Contains("mCurrentFocus=")&&l.Contains("com.supercell.clashroyale/")))
             throw new Exception("No se confirmó Clash Royale en primer plano. Revisa ADB y el dispositivo.");
         return dump;
     }

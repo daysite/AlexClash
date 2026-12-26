@@ -72,7 +72,7 @@ class AlexClash:Form {
     void ResetDeck(){
         timer.Stop();
         try{
-            var fields=deck.Text.Split(',').Select(t=>t.Split(':')).ToArray();
+            var fields=deck.Text.Split(new[]{','},System.StringSplitOptions.None).Select(t=>t.Split(new[]{':'},System.StringSplitOptions.None)).ToArray();
             if(fields.Length!=8||fields.Any(f=>f.Length!=2||String.IsNullOrWhiteSpace(f[0])))throw new FormatException();
             var labels=fields.Select(f=>f[0].Trim()).ToArray();
             if(labels.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=8)throw new FormatException();

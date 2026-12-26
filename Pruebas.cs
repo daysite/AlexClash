@@ -63,7 +63,7 @@ class Pruebas {
         if(Estrategia.Plan(mazo,cartas,4,0,0,out slot,out motivo,1).x!=699||slot!=0)throw new Exception("contra");
         if(Estrategia.Plan(mazo,cartas,2,1,0,out slot,out motivo)!=null)throw new Exception("coste");
         foreach(string line in System.IO.File.ReadLines("paridad.txt")){
-            var d=line.Split(' ').Select(v=>double.Parse(v,System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var d=line.Split(new[]{' '},System.StringSplitOptions.None).Select(v=>double.Parse(v,System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             if(Math.Abs(Red.Inferir(d.Take(27).ToArray())-d[27])>1e-7)throw new Exception("Paridad");
         }
         var red=new Red();
