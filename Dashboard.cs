@@ -28,7 +28,7 @@ partial class Dashboard:Form {
     const string white="F4F5FA",muted="A0A9BC",green="26DEAF",red="FF666A",edge="2C303B",pink="F45BBC",cyan="51CBFA";
     static Color C(string hex){return ColorTranslator.FromHtml("#"+hex);}
     public Dashboard(){
-        Text="AlexClash   /   Control de bot   •   4.5.2";
+        Text="AlexClash   /   Control de bot   •   4.5.3";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath)??SystemIcons.Application;
         using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream("Marca.png"))using(var img=new Bitmap(stream))logo=new Bitmap(img);
         BackColor=C("090A10"); DoubleBuffered=ResizeRedraw=KeyPreview=true;
@@ -138,7 +138,7 @@ partial class Dashboard:Form {
         g.TranslateTransform(dx,dy);g.ScaleTransform(scale,scale);g.SmoothingMode=SmoothingMode.AntiAlias;
         using(var pen=new Pen(C("11121B"))){for(int i=0;i<1600;i+=50)g.DrawLine(pen,i,0,i,1000);for(int i=0;i<1000;i+=50)g.DrawLine(pen,0,i,1600,i);}
         Box(0,0,290,999,"0C0E14");
-        g.DrawImage(logo,14,20,56,56);T("ALEXCLASH",80,31,210,24,white,true);T("V4.5.2",81,68,100,14,muted);
+        g.DrawImage(logo,14,20,56,56);T("ALEXCLASH",80,31,210,24,white,true);T("V4.5.3",81,68,100,14,muted);
         Box(8,110,272,36,"211217","883038");T("PERFIL LOCAL",8,115,272,15,red,true,true);
         for(int i=0;i<6;i++){
             int n=i,y=162+i*63;bool on=page==i;

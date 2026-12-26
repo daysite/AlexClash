@@ -4,13 +4,13 @@ using System.Collections.Generic;
 
 // Misma disposición de pesos por filas que en entrenar.py.
 public partial class Red {
-    readonly Queue<double[]> historial=new Queue<double[]>();
+    readonly List<double[]> historial=new List<double[]>();
     public void Reiniciar(){historial.Clear();}
     public void Observar(int izquierda,int derecha){
         var fila=new[]{Math.Min(4,izquierda)/4.0,Math.Min(4,derecha)/4.0};
-        historial.Enqueue(fila);
-        while(historial.Count<3)historial.Enqueue(fila);
-        if(historial.Count>3)historial.Dequeue();
+        historial.Add(fila);
+        while(historial.Count<3)historial.Add(fila);
+        if(historial.Count>3)historial.RemoveAt(0);
     }
     public double Valorar(Ejemplo carta,int energia,bool contra,bool objetivo){
         var x=historial.SelectMany(p=>new double[]{p[0],p[1],energia/10.0,
