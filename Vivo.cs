@@ -109,7 +109,6 @@ public partial class Vivo:Form {
         automatico.Checked=true;
         menu.Checked=opts[0]; Fast=opts[1]; tactica.Checked=opts[2]; ia.Checked=opts[3]; Drag=opts[4];
         Ranked=opts[8];Idle=opts[9];Emote=opts[10];Bilingual=opts[11];
-        if(Ranked&&!examples.Any(a=>a.tipo=="Clasificatoria")){Report("Calibra el botón Clasificatoria en Android / ADB.");return;}
         await Run(true);
     }
     public void Stop(){epoch++;active=false;start.Enabled=false;info.Text="Detenido.";if(!busy)start.Enabled=true;}
@@ -225,7 +224,8 @@ public partial class Vivo:Form {
         anterior=new int[6];objetivo=0;
         automatico.Enabled=false;busy=true;active=loop;selected=-1;int id=++epoch;
         start.Text=loop?"Detener":"Capturando…";ia.Enabled=tactica.Enabled=rol.Enabled=coste.Enabled=menu.Enabled=mode.Enabled=false;
-        bool nav=menu.Checked;
+        bool manualRanked=Ranked&&!examples.Any(a=>a.tipo=="Clasificatoria");
+        bool nav=menu.Checked&&!manualRanked;
         try{
             await Task.Run((Action)ConectarMuMu);
             if(id!=epoch)return;
@@ -368,8 +368,9 @@ public partial class Vivo:Form {
                     }
                     info.Text="Orden enviada: "+action+". Esc para detener.";
                 }else{
-                    info.Text=action==""?"Esperando pantalla o carta conocida.":action;
-                    if(arena)missed=0;else if(++missed>=20)throw new Exception("No se reconoce la pantalla. Se detuvo sin enviar más órdenes.");
+                    if(manualRanked&&!arena)info.Text="Lector activo. Inicia la partida en MuMu o calibra Clasificatoria en Android / ADB.";
+                    else info.Text=action==""?"Esperando pantalla o carta conocida.":action;
+                    if(arena||manualRanked)missed=0;else if(++missed>=20)throw new Exception("No se reconoce la pantalla. Se detuvo sin enviar más órdenes.");
                 }
                 await Task.Delay(Fast?(cmd==""?650:1400):(cmd==""?1200:2500));
             }while(id==epoch);
