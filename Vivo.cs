@@ -146,7 +146,7 @@ public partial class Vivo:Form {
     }
     string destinoAdb="";
     byte[] Read(string args){return EjecutarAdb(destinoAdb+args);}
-    void ConectarMuMu(){
+    string[] ConectarMuMu(){
         destinoAdb="";
         string archivo=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"mumu-port.txt");
         bool manual=File.Exists(archivo);
@@ -198,13 +198,39 @@ public partial class Vivo:Form {
             else throw new Exception("Sin conexión a "+String.Join(", ",hosts.ToArray())+". Activa ADB local y revisa mumu-port.txt. "+detalle);
         }
         if(disponibles.Count>1){
-            disponibles=disponibles.Where(s=>{
-                destinoAdb="-s "+s+" ";
-                try{CheckGame();return true;}catch(Exception){return false;}
-            }).ToList();
-            if(disponibles.Count!=1)throw new Exception("Varias instancias. Abre Clash Royale en una sola o indica el puerto en mumu-port.txt.");
+            var juegos=new List<string>();
+            var arranques=new List<Guid>();
+            foreach(string serial in disponibles){
+                destinoAdb="-s "+serial+" ";
+                try{CheckGame();}catch(Exception){continue;}
+                try{
+                    Guid boot;
+                    var texto=System.Text.Encoding.UTF8.GetString(Read("shell cat /proc/sys/kernel/random/boot_id")).Trim();
+                    if(Guid.TryParse(texto,out boot)&&boot!=Guid.Empty){
+                        if(arranques.Contains(boot))continue;
+                        arranques.Add(boot);
+                    }
+                }catch(Exception){ /* Sin identificador, conservar la opción. */ }
+                juegos.Add(serial);
+            }
+            if(juegos.Count==0)throw new Exception("ADB conectado. Abre Clash Royale en primer plano en MuMu y pulsa Iniciar.");
+            disponibles=juegos;
         }
-        destinoAdb="-s "+disponibles[0]+" ";
+        destinoAdb="";
+        return disponibles.ToArray();
+    }
+    static string ElegirInstancia(string[] opciones){
+        if(opciones.Length==1)return opciones[0];
+        using(var ventana=new Form{Text="AlexClash · Elegir instancia",ClientSize=new Size(400,145),
+            StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
+            var lista=new ComboBox{Left=16,Top=50,Width=365,DropDownStyle=ComboBoxStyle.DropDownList};
+            lista.Items.AddRange(opciones);
+            var aceptar=new Button{Text="Conectar",Left=271,Top=95,Width=110,Enabled=false,DialogResult=DialogResult.OK};
+            lista.SelectedIndexChanged+=(s,e)=>aceptar.Enabled=lista.SelectedIndex>=0;
+            ventana.Controls.AddRange(new Control[]{new Label{Text="Elige la conexión ADB de MuMu con Clash Royale",Left=16,Top=17,Width=370},lista,aceptar,
+                new Button{Text="Cancelar",Left=151,Top=95,Width=110,DialogResult=DialogResult.Cancel}});
+            return ventana.ShowDialog()==DialogResult.OK?(string)lista.SelectedItem:null;
+        }
     }
     internal static string[] Dispositivos(byte[] salida){
         return System.Text.Encoding.UTF8.GetString(salida).Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries)
@@ -224,7 +250,7 @@ public partial class Vivo:Form {
     }
     string CheckGame(){
         string dump=System.Text.Encoding.UTF8.GetString(Read("shell dumpsys window"));
-        if(!dump.Split(new[]{'\n'},System.StringSplitOptions.None).Any(l=>l.Contains("mCurrentFocus=")&&l.Contains("com.supercell.clashroyale/")))
+        if(!dump.Split(new[]{'\n'},System.StringSplitOptions.None).Any(l=>(l.Contains("mCurrentFocus=")||(!dump.Contains("mCurrentFocus=")&&l.Contains("mFocusedApp=")))&&l.Contains("com.supercell.clashroyale/")))
             throw new Exception("No se confirmó Clash Royale en primer plano. Revisa ADB y el dispositivo.");
         return dump;
     }
@@ -269,7 +295,11 @@ public partial class Vivo:Form {
         bool manualRanked=Ranked&&!examples.Any(a=>a.tipo=="Clasificatoria");
         bool nav=menu.Checked&&!manualRanked;
         try{
-            await Task.Run((Action)ConectarMuMu);
+            var opciones=await Task.Run(()=>ConectarMuMu());
+            if(id!=epoch)return;
+            var elegido=ElegirInstancia(opciones);
+            if(elegido==null)return;
+            destinoAdb="-s "+elegido+" ";
             if(id!=epoch)return;
             info.Text="ADB conectado "+destinoAdb.Substring(3).Trim();
             var rival=new LecturaRival();var reloj=Stopwatch.StartNew();int vacias=0;
