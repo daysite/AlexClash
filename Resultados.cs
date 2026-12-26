@@ -18,6 +18,8 @@ public partial class Vivo {
     }
     int LeerGanador(){
         bool arriba=false,abajo=false;
+        if(Bilingual)foreach(var a in examples){if(a.tipo!="Ganador ES")continue;
+            if(Decision.Error(a.muestra,Mark(a.x,a.y))<10)return a.y>540?1:-1;}
         // En resultados convencionales el rival aparece arriba y el jugador abajo.
         for(int y=60;y<955;y+=4)for(int x=300;x<=360;x+=6){
             if(!Boton(4,x,y,240,44))continue;

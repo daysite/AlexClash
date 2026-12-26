@@ -1,9 +1,18 @@
-# AlexClash 4.1 experimental · Windows con .NET Framework 4.8
+# AlexClash 4.2 experimental · Windows con .NET Framework 4.8
 
-## Panel 4.1
-Extrae el ZIP y abre AlexClash.exe. Necesitas Android con ADB autorizado y pantalla vertical 9:16. Usa Android / ADB para seleccionar adb.exe y comprobar la captura. El botón Iniciar bot envía órdenes al dispositivo. Esc detiene el lector desde el panel. La navegación automática está desactivada por defecto.
+Extrae todo el ZIP. Abre AlexClash.exe. Los apartados locales funcionan sin licencia. El EXE compila los archivos C# indicados en build.cmd e incorpora vision.bin y Marca.png. No ejecuta los scripts de archivo de RAID ni sus módulos nativos.
 
-La parada al terminar depende de detectar el resultado. El límite diario cuenta resultados registrados en UTC desde el panel principal. El modo avanzado Android / ADB tiene controles independientes. Los trofeos y el TAG son manuales. El ranking ordena días por victorias estimadas. Mazos abre el simulador independiente. El lector visual puede equivocarse. No se garantiza un porcentaje de victorias.
+## Control
+Conecta un Android autorizado por ADB en vertical 9:16. En Android / ADB selecciona adb.exe si no se detecta. Comprueba la captura. Iniciar bot puede enviar órdenes al juego. Activa Batalla y Volver solo si deseas navegación. Escape detiene el lector con la ventana activa. El límite diario del panel cuenta resultados detectados en UTC, no intentos. Parar al terminar impide iniciar otra partida desde el panel y espera a detectar un resultado. La ventana avanzada de ADB tiene controles independientes.
+
+En Más opciones la clasificatoria requiere seleccionar antes el modo en el teléfono y enseñar el botón de inicio desde Android / ADB con detección desactivada y tipo Clasificatoria. Marca un detalle exclusivo del botón en el menú del modo elegido. No identifica por sí sola la liga. Para variantes de idioma enseña Batalla, Volver y Ganador ES en el texto del ganador. No es OCR universal. Los toques de espera y el emote son opcionales para la disposición 9:16 y pueden fallar. Ante un posible gasto de gemas el lector se pausa. No reinicia desafíos de pago. Para Discord Rich Presence inicia Discord de escritorio y define la variable de entorno ALEXCLASH_DISCORD_ID con tu ID público de aplicación de Discord antes de abrir AlexClash. Activa Discord solo si quieres compartir el estado de sesión.
+
+## API opcional
+Edita Player TAG en Control. En Batallas pulsa Actualizar e introduce una clave de https://developer.clashroyale.com válida para tu IP. La clave se usa en memoria, no se guarda en el perfil. Alternativamente define ALEXCLASH_API_TOKEN antes de iniciar. No compartas tu clave. La consulta de Trofeos o Batallas actualiza ambas vistas. Las batallas muestran el primer jugador de cada lado. Las imágenes se consultan en el CDN oficial con texto de respaldo.
+
+Ranking permite filtrar por nombre o TAG, región global o ID numérico de ubicación y trofeos o Camino de leyendas. Mazos reúne tus formaciones y las rivales de las partidas consultadas. Actualizar meta consulta los mazos actuales de hasta ocho jugadores del ranking seleccionado, no estadísticas globales. Copiar al juego abre un enlace oficial que debes confirmar en un dispositivo compatible. Simular mazo carga ocho cartas con costes disponibles en el simulador local. No cambia los pesos de la red. Con la API sin configurar, el ranking muestra días locales y las batallas muestran resultados estimados. Los datos remotos dependen de disponibilidad, permisos y límites de la API.
+
+La automatización puede infringir las reglas del juego y causar sanciones. No se han verificado partidas reales, servicios externos ni el porcentaje de victorias.
 
 ## Cambios de la 4.0
 

@@ -6,11 +6,11 @@ using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 
-class Dashboard:Form {
+partial class Dashboard:Form {
     readonly string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AlexClash");
     readonly List<string> log=new List<string>();
     readonly List<Tuple<Rectangle,Action>> links=new List<Tuple<Rectangle,Action>>();
-    readonly bool[] opt={false,false,true,true,true,true,true,false};
+    readonly bool[] opt={false,false,true,true,true,true,true,false,false,false,false,true,false};
     readonly string[] tabs={"CONTROL","TROFEOS","BATALLAS","RANKING","LOGS","MAZOS"};
     readonly string[] settings={"Permitir Batalla y Volver","Ciclo rápido","Estrategia por elixir y presión","IA local recurrente","Arrastrar cartas","Mostrar imágenes de la mano","Registrar cambios de mano","Aviso sonoro al terminar"};
     Vivo live;
@@ -28,7 +28,7 @@ class Dashboard:Form {
     const string white="F4F5FA",muted="A0A9BC",green="26DEAF",red="FF666A",edge="2C303B",pink="F45BBC",cyan="51CBFA";
     static Color C(string hex){return ColorTranslator.FromHtml("#"+hex);}
     public Dashboard(){
-        Text="AlexClash   /   Control de bot   •   4.1";
+        Text="AlexClash   /   Control de bot   •   4.2";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath)??SystemIcons.Application;
         using(var stream=typeof(Dashboard).Assembly.GetManifestResourceStream("Marca.png"))using(var img=new Bitmap(stream))logo=new Bitmap(img);
         BackColor=C("090A10"); DoubleBuffered=ResizeRedraw=KeyPreview=true;
@@ -49,7 +49,7 @@ class Dashboard:Form {
         Log("Abre Android para comprobar la captura.");
         var clock=new Timer{Interval=1000};
         clock.Tick+=(s,e)=>{if(running)Invalidate();};clock.Start();
-        FormClosed+=(s,e)=>{clock.Dispose();Stop();logo.Dispose();ClearImages();};
+        FormClosed+=(s,e)=>{clock.Dispose();Stop();foreach(var im in art.Values)im.Dispose();logo.Dispose();ClearImages();};
         KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Escape)Stop();};
         MouseMove+=(s,e)=>Cursor=Hit(e)==null?Cursors.Default:Cursors.Hand;
         MouseClick+=(s,e)=>{var a=Hit(e);if(a!=null&&e.Button==MouseButtons.Left){try{a.Item2();}catch(Exception ex){MessageBox.Show(ex.Message);}Invalidate();}};
@@ -94,7 +94,7 @@ class Dashboard:Form {
         running=true;after=false;started=DateTime.Now;last="Buscando Android";
         try{
             using(live=new Vivo()){
-                live.StopPending=()=>after;live.Report=Log;live.UpdateHand=Frame;
+                live.StopPending=()=>after;if(opt[12])Presence(started);live.Report=Log;live.UpdateHand=Frame;
                 live.Finished=()=>{RefreshStats();Log("Resultado estimado · "+rows.LastOrDefault());
                     if(opt[7])System.Media.SystemSounds.Asterisk.Play();
                     return after||dayCount>=limit;};
@@ -102,7 +102,7 @@ class Dashboard:Form {
                 await live.BeginPanel(opt);
             }
         }catch(Exception e){Log(e.Message);}
-        finally{live=null;if(last=="Buscando Android")last="Esperando lectura";running=after=false;Frame(null,null,-1,-1);Log("Lector detenido.");}
+        finally{if(discord!=null){discord.Dispose();discord=null;}live=null;if(last=="Buscando Android")last="Esperando lectura";running=after=false;Frame(null,null,-1,-1);Log("Lector detenido.");}
     }
     void Edit(string title,string value,Action<string> set){
         using(var f=new Form{Text=title,ClientSize=new Size(360,110),StartPosition=FormStartPosition.CenterParent,BackColor=C("12141B")}){
@@ -138,13 +138,13 @@ class Dashboard:Form {
         g.TranslateTransform(dx,dy);g.ScaleTransform(scale,scale);g.SmoothingMode=SmoothingMode.AntiAlias;
         using(var pen=new Pen(C("11121B"))){for(int i=0;i<1600;i+=50)g.DrawLine(pen,i,0,i,1000);for(int i=0;i<1000;i+=50)g.DrawLine(pen,0,i,1600,i);}
         Box(0,0,290,999,"0C0E14");
-        g.DrawImage(logo,14,20,56,56);T("ALEXCLASH",80,31,210,24,white,true);T("V4.1",81,68,100,14,muted);
+        g.DrawImage(logo,14,20,56,56);T("ALEXCLASH",80,31,210,24,white,true);T("V4.2",81,68,100,14,muted);
         Box(8,110,272,36,"211217","883038");T("PERFIL LOCAL",8,115,272,15,red,true,true);
         for(int i=0;i<6;i++){
             int n=i,y=162+i*63;bool on=page==i;
             Box(8,y,272,54,on?"2A1319":"101219",on?"E23942":edge);
             T("0"+(i+1),27,y+14,36,15,on?red:muted,true);T(tabs[i],70,y+13,174,17,on?white:muted,true);T("›",246,y+9,24,22);
-            Link(8,y,272,54,()=>page=n);
+            Link(8,y,272,54,()=>{page=n;offset=0;});
         }
         g.DrawImage(logo,56,571,180,180);
         Btn("ANDROID   /   ADB",17,782,256,54,()=>{if(!running){using(var v=new Vivo())v.ShowDialog(this);RefreshStats();}else Log("Detén el lector antes de calibrar.");},true);
@@ -160,22 +160,23 @@ class Dashboard:Form {
     }
     void ControlPage(){
         Box(325,134,610,360);T("▸ CONFIGURACIÓN"+(running?"   ·   Bloqueada durante la sesión":""),345,149,560,15,muted,true);
-        for(int i=0;i<8;i++){
+        Btn(extras?"General":"Más opciones",741,141,173,34,()=>extras=!extras);
+        if(extras)Advanced();else for(int i=0;i<8;i++){
             int y=186+i*38,n=i;
             T(settings[i],345,y,495,17);Box(866,y,48,24,opt[i]?"DA2730":"272B36",edge,12);
             g.FillEllipse(opt[i]?Brushes.White:Brushes.Gray,opt[i]?891:869,y+3,18,18);
-            Link(344,y-4,575,34,()=>{if(running)return;opt[n]=!opt[n];if(n==3&&opt[3])opt[2]=true;if(n==2&&!opt[2])opt[3]=false;Save();});
+            Link(344,y-4,575,34,()=>{if(running)return;opt[n]=!opt[n];if(n==0&&!opt[0])opt[8]=false;if(n==3&&opt[3])opt[2]=true;if(n==2&&!opt[2])opt[3]=false;Save();});
         }
         Box(325,512,610,333);T("▸ TELEMETRÍA DE SESIÓN",345,528,555,15,muted,true);
         T(cups+"  ★",345,563,190,29,white,true);T(Partidas.Resumen(rows),538,571,370,16,green,true);
         T("Partidas hoy (UTC)",345,622,250);T(dayCount+" / "+limit,685,622,120);
         Btn("Actualizar",800,616,115,40,RefreshStats);
         T("Player TAG",345,680,220);T(tag,546,680,250);
-        Btn("Editar",800,672,115,40,()=>Edit("Player TAG",tag,s=>tag=s));
+        Btn("Editar",800,672,115,40,()=>Edit("Player TAG",tag,s=>{if(!syncing){tag=s.ToUpperInvariant();cups="—";battles=new object[0];decks.Clear();note="Actualiza las batallas del nuevo TAG.";}}));
         T("Límite diario",345,738,240);
         Btn(limit.ToString(),800,730,115,40,()=>Edit("Límite diario · 1 a 999",limit.ToString(),s=>{int k;if(int.TryParse(s,out k)&&k>0&&k<1000)limit=k;else Log("Límite inválido.");}));
         Box(345,788,570,8,edge,edge,3);g.FillRectangle(Brushes.IndianRed,345,788,Math.Min(570,570*dayCount/limit),8);
-        T("Resultados estimados por visión   ·   Trofeos manuales",345,807,570,15,muted);
+        T("Resultados estimados por visión   ·   Trofeos vía API o manuales",345,807,570,15,muted);
         Btn(running?"EN CURSO":"▶  INICIAR BOT",325,864,195,48,Start,true);
         Btn(after?"Cancelar parada":"Parar al terminar",534,864,194,48,()=>{if(running){after=!after;Log(after?"Parada al detectar resultado.":"Parada cancelada.");}});
         Btn("■  Parar ahora",741,864,194,48,Stop);
@@ -203,21 +204,11 @@ class Dashboard:Form {
         foreach(string s in log.Skip(Math.Max(0,log.Count-13)))T(s,994,660+line++*22,545,14,s.Contains("Orden")?red:cyan);
     }
     void Detail(){
-        Box(325,134,1246,845);T("▸ "+tabs[page]+(page==3?"   /   DÍAS POR VICTORIAS":"   /   LOCAL"),350,157,770,17,muted,true);
-        if(page==1){
-            T("Trofeos registrados     "+cups,350,218,670,26);
-            Btn("Registrar trofeos",350,280,255,48,()=>Edit("Trofeos",cups,s=>{int k;if(int.TryParse(s,out k)&&k>=0){cups=k.ToString();File.AppendAllText(Path.Combine(dir,"copas.csv"),DateTime.Now.ToString("s")+","+cups+Environment.NewLine);}}),true);
-            var path=Path.Combine(dir,"copas.csv");if(File.Exists(path))ListRows(File.ReadAllLines(path).Reverse(),360);
-        }else if(page==2)ListRows(rows.Reverse(),214);
-        else if(page==3)ListRows(rows.Where(s=>s.Length>10).GroupBy(s=>s.Substring(0,10)).OrderByDescending(a=>a.Count(s=>s.EndsWith(",Victoria"))).Select(a=>a.Key+"     "+Partidas.Resumen(a.ToArray())),214);
-        else if(page==4){
-            Btn("Exportar",1310,150,220,45,()=>{using(var d=new SaveFileDialog{FileName="AlexClash.txt"})if(d.ShowDialog()==DialogResult.OK)File.WriteAllLines(d.FileName,log);});
-            ListRows(log.AsEnumerable().Reverse(),214);
-        }else{
-            T("Simulador local de mazos y ciclos de ocho cartas",350,212,1050,24);
-            T("En Android, el lector identifica las cartas directamente desde la pantalla.",350,265,1120,18,muted);
-            Btn("Abrir simulador",350,330,270,50,()=>{using(var a=new AlexClash())a.ShowDialog(this);},true);
-        }
+        if(page!=4){Online();return;}
+        Box(325,134,1246,845);
+        T("REGISTRO DE SESIÓN",350,157,770,17,muted,true);
+        Btn("Exportar",1310,150,220,45,()=>{using(var d=new SaveFileDialog{FileName="AlexClash.txt"})if(d.ShowDialog()==DialogResult.OK)File.WriteAllLines(d.FileName,log);});
+        Pager(log.Count,22);ListRows(log.AsEnumerable().Reverse().Skip(offset*22).Take(22),214);
     }
     void ListRows(IEnumerable<string> lines,int y){
         foreach(var s in lines.DefaultIfEmpty("Aún no hay registros.").Take((960-y)/30)){T(s.Replace(",","    "),351,y,1190,17,cyan);y+=30;}

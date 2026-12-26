@@ -85,7 +85,7 @@ public partial class Vivo {
         for(int d=-24;d<=24;d+=4)for(int a=-12;a<=12;a+=4){
             if(Boton(2,478+a,1408+d,227,92)&&Boton(3,195+a,1408+d,230,92))
                 return new Ejemplo("Volver",590+a,1454+d,null);
-            if(Boton(0,345+a,1180+d,230,78)||Boton(1,345+a,1180+d,230,78))
+            if(Boton(0,345+a,1180+d,230,78)||Bilingual&&Boton(1,345+a,1180+d,230,78))
                 return new Ejemplo("Batalla",460+a,1219+d,null);
         }
         return null;

@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using System.Reflection;
 [assembly:AssemblyTitle("AlexClash")]
 [assembly:AssemblyProduct("AlexClash")]
-[assembly:AssemblyVersion("4.1.0.0")]
+[assembly:AssemblyVersion("4.2.0.0")]
 
 class AlexClash:Form {
     [STAThread] static void Main(){
@@ -32,6 +32,7 @@ class AlexClash:Form {
         if(c is TextBox)c.BackColor=panel;
         Controls.Add(c);return c;
     }
+    public AlexClash(string mazo):this(){deck.Text=mazo;ResetDeck();}
     public AlexClash(){
         Text="AlexClash";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.FromArgb(14,17,25);ClientSize=new Size(820,650);

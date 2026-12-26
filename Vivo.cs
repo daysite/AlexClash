@@ -20,7 +20,7 @@ public partial class Vivo:Form {
     readonly Button start=new Button();
     readonly List<Ejemplo> examples=new List<Ejemplo>();
     readonly string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AlexClash");
-    readonly string[] modes={"Referencia","Carta","Batalla","Volver","Inicio barra","Fin barra"};
+    readonly string[] modes={"Referencia","Carta","Batalla","Volver","Inicio barra","Fin barra","Clasificatoria","Ganador ES"};
     // Layout 900 x 1600, test_idle_taps.py
     readonly int[] xs={279,450,621,792};
     static string chosenAdb;
@@ -103,11 +103,13 @@ public partial class Vivo:Form {
     public Action<string> Report;
     public Action<Bitmap,string[],int,double> UpdateHand;
     public Func<bool> Finished,StopPending;
-    public bool Fast,Drag=true;
+    public bool Fast,Drag=true,Ranked,Idle,Emote,Bilingual=true;
     public bool Running {get{return busy;}}
     public async Task BeginPanel(bool[] opts){
         automatico.Checked=true;
         menu.Checked=opts[0]; Fast=opts[1]; tactica.Checked=opts[2]; ia.Checked=opts[3]; Drag=opts[4];
+        Ranked=opts[8];Idle=opts[9];Emote=opts[10];Bilingual=opts[11];
+        if(Ranked&&!examples.Any(a=>a.tipo=="Clasificatoria")){Report("Calibra el botón Clasificatoria en Android / ADB.");return;}
         await Run(true);
     }
     public void Stop(){epoch++;active=false;start.Enabled=false;info.Text="Detenido.";if(!busy)start.Enabled=true;}
@@ -200,7 +202,7 @@ public partial class Vivo:Form {
         bool nav=menu.Checked;
         try{
             var rival=new LecturaRival();var reloj=Stopwatch.StartNew();int vacias=0;
-            int contra=0;var ventana=Stopwatch.StartNew();
+            double nextIdle=0;bool greeted=false;int contra=0;var ventana=Stopwatch.StartNew();
             int missed=0,repeat=0;string last="",anteriorMenu="";
             do{
                 byte[] bytes=null;
@@ -241,11 +243,16 @@ public partial class Vivo:Form {
                 if(auto){
                     matches.Clear();
                     var boton=arena?null:MenuAuto();
+                    if(!arena&&boton!=null&&boton.tipo=="Batalla"&&Ranked)boton=null;
+                    if(!arena&&boton==null&&nav&&(Bilingual||Ranked)){
+                        var learned=examples.LastOrDefault(a=>(a.tipo==(Ranked?"Clasificatoria":"Batalla")||(Bilingual&&a.tipo=="Volver"))&&Decision.Error(a.muestra,Mark(a.x,a.y))<10);
+                        if(learned!=null)boton=new Ejemplo(learned.tipo=="Volver"?"Volver":"Batalla",learned.x,learned.y,null);
+                    }
                     if(arena)registro.Arena();
                     else if(boton!=null&&boton.tipo=="Volver"){
                         string resultado=registro.Final(LeerGanador());
                         if(resultado!=null){
-                            MostrarBalance(resultado);
+                            greeted=false;MostrarBalance(resultado);
                             if(Finished!=null&&Finished())return;
                             if(anteriorMenu=="Volver"&&resultado!="Dudosa"&&registro.Repetir){
                                 boton.x-=282;
@@ -295,14 +302,29 @@ public partial class Vivo:Form {
                 }else if(nav&&matches.Count>0&&matches.All(a=>a.tipo==matches[0].tipo)){
                     contra=0;var b=matches[0];cmd="tap "+PointText(b.x,b.y);action=b.tipo;
                 }
+                if(arena&&cmd==""&&reloj.Elapsed.TotalSeconds>=nextIdle){
+                    if(Emote&&!greeted){
+                        greeted=true;cmd="tap "+PointText(88,1365);action="Emote de inicio";
+                        nextIdle=reloj.Elapsed.TotalSeconds+15;
+                    }else if(Idle){
+                        cmd="tap "+PointText(xs[0],1424);action="Toque de espera";
+                        nextIdle=reloj.Elapsed.TotalSeconds+15;
+                    }
+                }
                 if(cmd!=""){
                     repeat=cmd==last?repeat+1:1;last=cmd;
-                    if(repeat>3)throw new Exception("Acción repetida sin cambio. Comprueba el perfil.");
+
+                    if(repeat>3&&action!="Toque de espera")throw new Exception("Acción repetida sin cambio. Comprueba el perfil.");
                     missed=0;
                     await Task.Run(()=>CheckGame());
                     if(id!=epoch)return;
                     await Task.Run(()=>Read("shell input "+cmd));
                     if(id!=epoch)return;
+                    if(action=="Emote de inicio"){
+                        await Task.Delay(200);if(id!=epoch)return;
+                        await Task.Run(()=>{CheckGame();Read("shell input tap "+PointText(710,1195));});
+                        if(id!=epoch)return;
+                    }
                     if(!Drag&&destinoPanel!=""){
                         await Task.Delay(140);
                         if(id!=epoch)return;
@@ -312,7 +334,7 @@ public partial class Vivo:Form {
                     info.Text="Orden enviada: "+action+". Esc para detener.";
                 }else{
                     info.Text=action==""?"Esperando pantalla o carta conocida.":action;
-                    if(++missed>=20)throw new Exception("No se reconoce la pantalla. Se detuvo sin enviar más órdenes.");
+                    if(arena)missed=0;else if(++missed>=20)throw new Exception("No se reconoce la pantalla. Se detuvo sin enviar más órdenes.");
                 }
                 await Task.Delay(Fast?(cmd==""?650:1400):(cmd==""?1200:2500));
             }while(id==epoch);
