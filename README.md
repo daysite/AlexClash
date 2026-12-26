@@ -1,4 +1,17 @@
-# AlexClash 4.4 experimental · Windows con .NET Framework 4.8
+# AlexClash 4.5 experimental · Windows con .NET Framework 4.8
+
+## Entrenamiento de la política 4.5
+Esta versión conserva la red recurrente 4.4 y actualiza la tabla Q con 800.000 enfrentamientos de autojuego en un simulador abstracto de dos carriles. Cada partida termina al caer una torre o tras 60 turnos, puntuando la torre más débil. Las cartas se representan por rol y coste. La prueba compara las tablas aisladas, sin visión, dispositivo ni red recurrente. No mide resultados en el juego.
+
+Reproducción en Linux desde esta carpeta, con GCC y Python 3
+
+```sh
+g++ -std=c++17 -O3 entrenamiento45.cpp -o train
+./train > entrenamiento45.txt
+python3 evaluar45.py > resultados45.txt
+```
+
+El primer comando de ejecución genera politicas45.tsv. El evaluador elige la mezcla de la tabla final y el promedio de 800 cortes según el menor margen de victorias de los tres rivales en validación. La prueba independiente usa otras semillas. Cada comparación directa usa 5.000 repartos con intercambio de lados. Para compilar en Windows usa build.cmd. Las instrucciones anteriores a 4.5 son históricas. Ejecutar refuerzo.py directamente sobrescribe la política con la versión previa.
 
 ## Entrenamiento 4.4
 La versión 4.4 reemplaza la tabla y los pesos de 4.3. Ejecuta python refuerzo.py y python ajustar44.py (NumPy 2.3.5) desde la carpeta del proyecto para reproducir ambos entrenamientos antes de compilar. Los archivos politica43.txt y pesos43.txt son las referencias congeladas. Los registros están en entrenamiento44.txt y red44.txt. Las comparaciones son de componentes aislados: autojuego simplificado de dos carriles y utilidad de cartas sintéticas. No miden victorias del EXE en Android.

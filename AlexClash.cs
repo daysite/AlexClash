@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using System.Reflection;
 [assembly:AssemblyTitle("AlexClash")]
 [assembly:AssemblyProduct("AlexClash")]
-[assembly:AssemblyVersion("4.4.0.0")]
+[assembly:AssemblyVersion("4.5.0.0")]
 
 class AlexClash:Form {
     [STAThread] static void Main(){

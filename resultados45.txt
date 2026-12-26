@@ -1,0 +1,9 @@
+Victorias, empates, derrotas contra 4.3, 4.4 y reglas
+Validación 0 [[623, 25, 352], [286, 462, 252], [719, 14, 267]]
+Validación 0.25 [[661, 48, 291], [303, 461, 236], [742, 11, 247]]
+Validación 0.5 [[669, 49, 282], [284, 472, 244], [742, 11, 247]]
+Validación 0.75 [[677, 53, 270], [300, 468, 232], [742, 11, 247]]
+Validación 1 [[676, 54, 270], [300, 468, 232], [742, 11, 247]]
+Peso del último estado frente a la media 0.75
+Prueba independiente [[6812, 494, 2694], [3129, 4584, 2287], [7317, 99, 2584]]
+Control 4.4 contra reglas [6962, 16, 3022]

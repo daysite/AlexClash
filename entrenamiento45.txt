@@ -1,0 +1,9 @@
+100000 partidas, 5298144 cartas, 5985881 turnos
+200000 partidas, 10617184 cartas, 11971446 turnos
+300000 partidas, 15933907 cartas, 17962463 turnos
+400000 partidas, 21225068 cartas, 23953522 turnos
+500000 partidas, 26402322 cartas, 29949026 turnos
+600000 partidas, 31383217 cartas, 35945396 turnos
+700000 partidas, 35709537 cartas, 41943972 turnos
+800000 partidas, 39974143 cartas, 47941152 turnos
+Por torre: 12414, por límite de 60 turnos: 787586, actualizaciones: 95882304
