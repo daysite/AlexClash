@@ -12,9 +12,9 @@ public partial class Vivo {
         string home=AppDomain.CurrentDomain.BaseDirectory;
         var dirs=new[]{Path.Combine(local,@"Android\Sdk\platform-tools"),Path.Combine(home,"platform-tools"),
             @"C:\Program Files\Netease\MuMuPlayerGlobal-12.0\shell",@"C:\Program Files\Netease\MuMuPlayer-12.0\shell",
-            @"C:\LDPlayer\LDPlayer9",@"C:\Program Files\BlueStacks_nxt",home};
+            @"C:\Program Files\Netease\MuMuPlayer-12.0\nx_main", @"C:\Program Files\Netease\MuMuPlayerGlobal-12.0\nx_main", @"C:\Program Files\Netease\MuMuPlayer\nx_main", @"C:\LDPlayer\LDPlayer9",@"C:\Program Files\BlueStacks_nxt",home};
         return dirs.Concat((Environment.GetEnvironmentVariable("PATH")??"").Split(new[]{';'},System.StringSplitOptions.None))
-            .Where(d=>Path.IsPathRooted(d)).SelectMany(d=>new[]{"adb.exe","HD-Adb.exe"}.Select(f=>Path.Combine(d,f))).FirstOrDefault(File.Exists);
+            .Where(d=>Path.IsPathRooted(d)).SelectMany(d=>new[]{"adb.exe","adb_server.exe","HD-Adb.exe"}.Select(f=>Path.Combine(d,f))).FirstOrDefault(File.Exists);
     }
     int Reconocer(int x){
         var votos=new List<int>();

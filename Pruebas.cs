@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 class Pruebas {
     static void Main(){
+        if(Vivo.Dispositivos(System.Text.Encoding.UTF8.GetBytes("List of devices attached\r\n127.0.0.1:16384\tdevice\r\nabc\toffline\n")).Single()!="127.0.0.1:16384")throw new Exception("ADB MuMu");
         var rival=new LecturaRival();
         var mano=Enumerable.Range(1,4).Select(i=>new Ejemplo("Carta",210,840,new byte[]{1}){nombre=i.ToString(),coste=2,rol="Ciclo"}).ToArray();
         var roja=new Amenaza{x=200,y=800,fuerza=1};

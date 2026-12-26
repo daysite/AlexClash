@@ -43,7 +43,7 @@ public partial class Vivo:Form {
         var open=new Button();Place(open,"Localizar ADB manualmente",20,40);
         open.Click+=async(s,e)=>{
             if(busy)return;
-            using(var d=new OpenFileDialog{Filter="Android Debug Bridge|adb.exe"}){
+            using(var d=new OpenFileDialog{Filter="Android Debug Bridge|adb.exe;adb_server.exe;HD-Adb.exe"}){
                 if(d.ShowDialog()!=DialogResult.OK)return;
                 adb=chosenAdb=d.FileName;await Run(false);
             }
@@ -145,7 +145,33 @@ public partial class Vivo:Form {
             info.Text=t+" guardada. Ejemplos: "+examples.Count+". No se enviaron toques.";
         }catch(Exception ex){info.Text=ex.Message;}
     }
-    byte[] Read(string args){
+    string destinoAdb="";
+    byte[] Read(string args){return EjecutarAdb(destinoAdb+args);}
+    void ConectarMuMu(){
+        destinoAdb="";
+        string archivo=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"mumu-port.txt");
+        bool manual=File.Exists(archivo);
+        int port=16384;
+        if(manual&&(!int.TryParse(File.ReadAllText(archivo).Trim(),out port)||port<1||port>65535))
+            throw new Exception("Puerto incorrecto en mumu-port.txt");
+        string host="127.0.0.1:"+port;
+        string[] activos=Dispositivos(EjecutarAdb("devices"));
+        if(!activos.Contains(host)&&(manual||activos.Length==0||adb.IndexOf("mumu",StringComparison.OrdinalIgnoreCase)>=0)){
+            EjecutarAdb("connect "+host);
+            activos=Dispositivos(EjecutarAdb("devices"));
+        }
+        if(activos.Contains(host))destinoAdb="-s "+host+" ";
+        else if(manual||activos.Length!=1||adb.IndexOf("mumu",StringComparison.OrdinalIgnoreCase)>=0)
+            throw new Exception("MuMu sin conectar. Activa ADB y escribe el puerto en mumu-port.txt junto al EXE.");
+        else destinoAdb="-s "+activos[0]+" ";
+    }
+    internal static string[] Dispositivos(byte[] salida){
+        return System.Text.Encoding.UTF8.GetString(salida).Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries)
+            .Select(l=>l.Trim().Split(new[]{'\t',' '},StringSplitOptions.RemoveEmptyEntries))
+            .Where(a=>a.Length==2&&a[1]=="device"&&System.Text.RegularExpressions.Regex.IsMatch(a[0],@"^[a-zA-Z0-9_.:-]+$"))
+            .Select(a=>a[0]).ToArray();
+    }
+    byte[] EjecutarAdb(string args){
         using(var p=Process.Start(new ProcessStartInfo(adb,args){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true}))
         using(var stream=new MemoryStream()){
             var copy=p.StandardOutput.BaseStream.CopyToAsync(stream);
@@ -201,6 +227,8 @@ public partial class Vivo:Form {
         start.Text=loop?"Detener":"Capturando…";ia.Enabled=tactica.Enabled=rol.Enabled=coste.Enabled=menu.Enabled=mode.Enabled=false;
         bool nav=menu.Checked;
         try{
+            await Task.Run((Action)ConectarMuMu);
+            if(id!=epoch)return;
             var rival=new LecturaRival();var reloj=Stopwatch.StartNew();int vacias=0;
             double nextIdle=0;bool greeted=false;int contra=0;var ventana=Stopwatch.StartNew();
             int missed=0,repeat=0;string last="",anteriorMenu="";
