@@ -1,4 +1,7 @@
-# AlexClash 4.3 experimental · Windows con .NET Framework 4.8
+# AlexClash 4.4 experimental · Windows con .NET Framework 4.8
+
+## Entrenamiento 4.4
+La versión 4.4 reemplaza la tabla y los pesos de 4.3. Ejecuta python refuerzo.py y python ajustar44.py (NumPy 2.3.5) desde la carpeta del proyecto para reproducir ambos entrenamientos antes de compilar. Los archivos politica43.txt y pesos43.txt son las referencias congeladas. Los registros están en entrenamiento44.txt y red44.txt. Las comparaciones son de componentes aislados: autojuego simplificado de dos carriles y utilidad de cartas sintéticas. No miden victorias del EXE en Android.
 
 ## Combate 4.3
 Activa detección automática, estrategia e IA local. La capa táctica compara las respuestas defensivas que quedarían tras cada gasto. Estima el próximo carril por secuencias recientes y prioriza la torre vulnerable ante presión simultánea. El tiempo se estima desde la primera observación de arena en el modo estándar (doble a 120 s, prórroga a 180 s y triple a 240 s). Entrar tarde o jugar modos especiales puede alterar estas estimaciones. Se conservan los pesos de la 4.2. Las pruebas sintéticas verifican reglas de decisión, no un porcentaje de victorias.
