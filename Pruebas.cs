@@ -72,6 +72,39 @@ class Pruebas {
         var defensa=Estrategia.Plan(mazo,cartas,6,0,3,out slot,out motivo,0,red);
         if(defensa==null||defensa.rol!="Defensa"||defensa.x!=699)throw new Exception("IA defensa");
         if(Estrategia.Plan(mazo,cartas,2,1,0,out slot,out motivo,0,red)!=null)throw new Exception("IA coste");
+        // Escenarios de estrategia en vivo con observaciones sintéticas.
+        var fase=new LecturaRival();
+        foreach(int t in new[]{0,119,120,179,180,239,240,280}){
+            fase.Observar(t,mazo,nada,nada,(x,y)=>new byte[]{0});
+            if(fase.Ritmo!=(t<120?1:t<240?2:3)||fase.Prorroga!=(t>=180))throw new Exception("Fase");
+        }
+        if(Math.Abs(LecturaRival.Produccion(241)-LecturaRival.Produccion(239)-5/2.8)>1e-6)throw new Exception("Cambio ritmo");
+        if(rival.Carril!=-1||rival.Riesgo<=0)throw new Exception("Patrón");
+        rival.Observar(55,mano,nada,nada,(x,y)=>new byte[]{0});
+        if(rival.Carril!=0||rival.Riesgo!=0)throw new Exception("Predicción caducada");
+        var alterno=new LecturaRival();
+        for(int j=0;j<10;j++)alterno.Observar(5*j,mano,j%2==0?roja:nada,j%2==1?roja:nada,(x,y)=>new byte[]{(byte)(j%2*120)});
+        if(alterno.Carril!=-1)throw new Exception("Alternancia");
+        var inicial=new LecturaRival();
+        var hp43=new[]{0,0,0,400,0,2000};
+        inicial.TorresPropias(hp43,hp43);
+        if(inicial.Vulnerable!=-1)throw new Exception("Torre débil");
+        if(Estrategia.Plan(mazo,cartas,5,0,0,out slot,out motivo,0,new Red(),0,inicial)!=null)throw new Exception("Ahorro");
+        var respuesta=Estrategia.Plan(mazo,cartas,8,0,0,out slot,out motivo,1,new Red(),0,inicial);
+        if(respuesta==null||respuesta.x<450||respuesta.rol!="Ataque")throw new Exception("Contraataque");
+        var foco43=new Amenaza{x=702,y=987,fuerza=3};
+        var edificio=new Ejemplo("Carta",407,920,new byte[]{0}){esEdificio=true,rol="Defensa"};
+        Estrategia.Colocar(edificio,nada,foco43,1);
+        if(edificio.x!=493||edificio.y!=933)throw new Exception("Edificio");
+        int casos43=0;
+        foreach(var lectura in new[]{inicial,fase,alterno})
+        for(int e43=-1;e43<=11;e43++)for(int i43=0;i43<=4;i43++)for(int d43=0;d43<=4;d43++)for(int c43=-1;c43<=1;c43++){
+            var opcion=Estrategia.Plan(mazo,cartas,e43,i43,d43,out slot,out motivo,c43,new Red(),0,lectura);
+            if(opcion!=null&&(opcion.coste>e43||e43>10||slot<0||opcion.coste!=mazo[slot].coste))throw new Exception("Presupuesto");
+            if(i43+d43>0&&e43>=3&&e43<=10&&(opcion==null||opcion.rol!="Defensa"))throw new Exception("Defender primero");
+            casos43++;
+        }
+        Console.WriteLine("Escenarios tácticos OK: "+casos43);
         red.Reiniciar();
         if(Decision.Elegir(cases,new byte[12],out slot)!=null)throw new Exception();
         for(int k=0;k<4;k++){

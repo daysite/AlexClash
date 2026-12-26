@@ -253,6 +253,7 @@ public partial class Vivo:Form {
                         string resultado=registro.Final(LeerGanador());
                         if(resultado!=null){
                             greeted=false;MostrarBalance(resultado);
+                            rival=new LecturaRival();contra=0;if(red!=null)red.Reiniciar();
                             if(Finished!=null&&Finished())return;
                             if(anteriorMenu=="Volver"&&resultado!="Dudosa"&&registro.Repetir){
                                 boton.x-=282;
@@ -271,7 +272,7 @@ public partial class Vivo:Form {
                 else if(++vacias==8||matches.Any(m=>m.tipo=="Volver"||m.tipo=="Batalla"||m.tipo=="Repetir")){
                     rival=new LecturaRival();seguimiento.Text="Esperando partida";
                 }
-                if(enBatalla)LeerTorres(true);else{if(red!=null)red.Reiniciar();contra=0;anterior=new int[6];objetivo=0;vida.Text="Sin referencia de batalla";}
+                if(enBatalla){var prevHp=anterior;LeerTorres(true);rival.TorresPropias(anterior,prevHp);}else{if(red!=null)red.Reiniciar();contra=0;anterior=new int[6];objetivo=0;vida.Text="Sin referencia de batalla";}
                 if(enBatalla){
                     int slot;Ejemplo pick;
                     if(use){
@@ -284,11 +285,17 @@ public partial class Vivo:Form {
                             rival.Observar(reloj.Elapsed.TotalSeconds,disponibles,ladoI,ladoD,(x,y)=>Patch(x,y,45,45));
                             seguimiento.Text=rival.Resumen;
                         }
-                        if(ventana.ElapsedMilliseconds>8500)contra=0;
+                        bool avanzada=auto&&red!=null;
+                        if(avanzada&&izq>0&&der>0){
+                            if(rival.Vulnerable<0)izq++;else if(rival.Vulnerable>0)der++;
+                            if(izq==der){if(ladoI.y>=ladoD.y)izq++;else der++;}
+                        }
+                        if(ventana.ElapsedMilliseconds>(avanzada&&rival.Ritmo>1?5500:8500))contra=0;
                         pick=Estrategia.Plan(disponibles,Enumerable.Range(0,4).Select(Card).ToArray(),energy,
                             izq,der,out slot,out reason,contra,red,objetivo,auto?rival:null);
-                        if(pick!=null&&pick.area)(izq>=der?ladoI:ladoD).Apuntar(pick);
-                        if(pick!=null&&!pick.area&&pick.rol=="Defensa"&&izq!=der){
+                        if(avanzada)Estrategia.Colocar(pick,ladoI,ladoD,izq.CompareTo(der)*-1);
+                        else if(pick!=null&&pick.area)(izq>=der?ladoI:ladoD).Apuntar(pick);
+                        if(pick!=null&&!pick.area&&pick.rol=="Defensa"&&izq!=der&&(!avanzada||!pick.esEdificio)){
                             contra=izq>der?-1:1;ventana.Restart();
                         }else if(pick!=null&&pick.rol=="Ataque")contra=0;
                         if(pick!=null&&pick.rol=="Ataque"&&objetivo!=0&&!reason.StartsWith("Contraataque")&&pick.x!=450&&(pick.x<450)!=(objetivo<0))pick.x=899-pick.x;

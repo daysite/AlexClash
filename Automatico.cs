@@ -42,7 +42,7 @@ public partial class Vivo {
             if(d[3]=="building"){x=407;y=920;}
             if(d[3]=="spell"){y=340;if(d[0]=="the-log"||d[0]=="barbarian-barrel")y=815;}
             bool area=(" arrows fireball zap giant-snowball poison lightning rocket void freeze tornado earthquake ").Contains(" "+d[0]+" ");
-            mano.Add(new Ejemplo("Carta",x,y,Card(i)){nombre=d[0],area=area,rol=area?"Defensa":d[2],coste=int.Parse(d[1])});
+            mano.Add(new Ejemplo("Carta",x,y,Card(i)){nombre=d[0],esEdificio=d[3]=="building",area=area,rol=area?"Defensa":d[2],coste=int.Parse(d[1])});
         }
         texto=String.Join(", ",names);return mano;
     }

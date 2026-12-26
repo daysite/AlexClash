@@ -5,7 +5,7 @@ using System.Collections.Generic;
 // Clasificador por vecino más cercano con rechazo de escenas desconocidas.
 public class Ejemplo {
     public string tipo;
-    public string nombre; public bool area; public int coste; public string rol="Ciclo";
+    public string nombre; public bool area,esEdificio; public int coste; public string rol="Ciclo";
     public int x,y;
     public byte[] muestra;
     public Ejemplo(string tipo,int x,int y,byte[] muestra){

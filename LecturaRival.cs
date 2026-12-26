@@ -11,6 +11,44 @@ public class LecturaRival {
     readonly double[] ultima={-10,-10};
     readonly int[] altura=new int[2];
     readonly int[] ataques=new int[2];
+    readonly List<int> carriles=new List<int>();
+    readonly List<double> tiempos=new List<double>();
+    public double Segundos{get{return Math.Max(0,previo-inicio);}}
+    public bool Prorroga{get{return Segundos>=180;}}
+    public int Ritmo{get{return Segundos>=240?3:Segundos>=120?2:1;}}
+    public int Carril{get;private set;}
+    public double Riesgo{get;private set;}
+    public int Vulnerable{get;private set;}
+    public void TorresPropias(int[] hp,int[] prev){
+        Vulnerable=0;
+        if(hp[3]>0&&hp[5]>0&&hp[3]==prev[3]&&hp[5]==prev[5])
+            Vulnerable=hp[3].CompareTo(hp[5]);
+    }
+    // Integral para no aplicar el multiplicador nuevo a todo el intervalo.
+    public static double Produccion(double t){
+        return (Math.Max(0,t)+Math.Max(0,t-120)+Math.Max(0,t-240))/2.8;
+    }
+    void Predecir(double ahora){
+        Carril=0;Riesgo=0;
+        int n=carriles.Count;
+        if(n<3||ahora-tiempos[n-1]>18)return;
+        double votos=0,total=0;
+        var lapsos=new List<double>();
+        for(int i=Math.Max(1,n-12);i<n;i++){
+            double dt=tiempos[i]-tiempos[i-1];
+            if(dt<1)continue; // oleadas simultáneas
+            lapsos.Add(dt);
+            double peso=Math.Pow(.86,n-1-i);
+            if(carriles[i-1]==carriles[n-1])peso*=3;
+            if(Siguiente>=0&&eventos[i]==Siguiente)peso*=2;
+            votos+=peso*carriles[i];total+=peso;
+        }
+        if(lapsos.Count<2||Math.Abs(votos)<total*.32)return;
+        lapsos.Sort();
+        double falta=lapsos[lapsos.Count/2]-(ahora-tiempos[n-1]);
+        Carril=Math.Sign(votos);
+        Riesgo=Math.Abs(votos)/total*Math.Min(1,lapsos.Count/4.0)*Math.Exp(-Math.Abs(falta)/6);
+    }
     double inicio=-1,previo=-1;
     public double Elixir{get;private set;}=5;
     public int Siguiente{get;private set;}=-1;
@@ -40,7 +78,7 @@ public class LecturaRival {
     public void Observar(double reloj,IEnumerable<Ejemplo> mano,Amenaza a,Amenaza b,Func<int,int,byte[]> muestra){
         if(inicio<0)inicio=previo=reloj;
         foreach(var c in mano)if(!String.IsNullOrEmpty(c.nombre)&&costes.Count<8)costes[c.nombre]=c.coste;
-        Elixir=Math.Min(10,Elixir+(reloj-previo)*(reloj-inicio>=120?2:1)/2.8);
+        Elixir=Math.Min(10,Elixir+Produccion(reloj-inicio)-Produccion(previo-inicio));
         previo=reloj;
         var lados=new[]{a,b};
         for(int i=0;i<2;i++){
@@ -55,7 +93,7 @@ public class LecturaRival {
             if(id<0&&firmas.Count<8){id=firmas.Count;firmas.Add(firma);}
             // Coste aproximado por oleada, no lectura de cartas privadas.
             Elixir=Math.Max(0,Elixir-(marca.fuerza>=3?5:3));
-            eventos.Add(id);
+            eventos.Add(id);carriles.Add(i==0?-1:1);tiempos.Add(reloj);
             Siguiente=-1;
             if(id<0)continue;
             var opciones=Enumerable.Range(0,eventos.Count-1)
@@ -64,6 +102,7 @@ public class LecturaRival {
             if(opciones.Length>0&&opciones[0].Count()>=2&&opciones[0].Count()*2>opciones.Sum(g=>g.Count()))
                 Siguiente=opciones[0].Key;
         }
+        Predecir(reloj);
     }
     public double Ajuste(Ejemplo carta,int energia,int izq,int der,bool contra){
         int p=izq+der;

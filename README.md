@@ -1,4 +1,7 @@
-# AlexClash 4.2 experimental · Windows con .NET Framework 4.8
+# AlexClash 4.3 experimental · Windows con .NET Framework 4.8
+
+## Combate 4.3
+Activa detección automática, estrategia e IA local. La capa táctica compara las respuestas defensivas que quedarían tras cada gasto. Estima el próximo carril por secuencias recientes y prioriza la torre vulnerable ante presión simultánea. El tiempo se estima desde la primera observación de arena en el modo estándar (doble a 120 s, prórroga a 180 s y triple a 240 s). Entrar tarde o jugar modos especiales puede alterar estas estimaciones. Se conservan los pesos de la 4.2. Las pruebas sintéticas verifican reglas de decisión, no un porcentaje de victorias.
 
 Extrae todo el ZIP. Abre AlexClash.exe. Los apartados locales funcionan sin licencia. El EXE compila los archivos C# indicados en build.cmd e incorpora vision.bin y Marca.png. No ejecuta los scripts de archivo de RAID ni sus módulos nativos.
 
